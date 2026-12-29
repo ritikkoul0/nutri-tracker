@@ -75,7 +75,7 @@
   <!-- Main Content -->
   <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- Date Switcher -->
+    <!-- Date Switcher (used for both Meals and Weight Logging) -->
     <div class="flex items-center justify-between bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm">
       <button type="button" onclick="shiftDate(-1)"
         class="px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-200 hover:bg-slate-100 transition">&larr; Prev</button>
@@ -101,7 +101,6 @@
               class="text-xs font-medium text-emerald-600 hover:text-emerald-700">Body &amp; Goals</button>
           </div>
 
-          <!-- Compact Body Metrics Strip -->
           <div id="bodyStatsStrip" class="mb-4 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
             <span>Weight: <strong id="statWeight" class="text-slate-900">--</strong></span>
             <span>Height: <strong id="statHeight" class="text-slate-900">--</strong></span>
@@ -109,7 +108,6 @@
             <span>TDEE: <strong id="statTdee" class="text-slate-900">--</strong></span>
           </div>
 
-          <!-- Calorie Ring -->
           <div class="flex items-center gap-5 mb-6">
             <div class="relative w-32 h-32 flex-shrink-0">
               <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
@@ -130,7 +128,6 @@
             </div>
           </div>
 
-          <!-- Macro Progress Bars -->
           <div class="space-y-3.5">
             <div>
               <div class="flex justify-between text-xs font-medium mb-1">
@@ -245,23 +242,29 @@
       </section>
     </div>
 
-    <!-- Weekly Weight Log Section -->
-    <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+    <!-- Weekly Weight Log & Line Graph Section -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Weekly Weight Log</h2>
-          <p id="weightDeltaText" class="text-xs text-slate-500 mt-0.5">Log your check-in weight once a week to track trend &amp; TDEE.</p>
+          <p id="weightDeltaText" class="text-xs text-slate-500 mt-0.5">Using selected date above: <strong id="weightActiveDate" class="text-slate-800"></strong></p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="weightDateInput" type="date" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
-          <input id="weightKgInput" type="number" step="0.1" min="20" max="350" placeholder="kg"
-            class="w-24 text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+          <input id="weightKgInput" type="number" step="0.1" min="20" max="350" placeholder="Weight (kg)"
+            class="w-28 text-xs border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <input id="weightNotesInput" type="text" placeholder="Note (optional)"
-            class="w-36 text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+            class="w-40 text-xs border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <button type="button" onclick="logWeeklyWeight()"
             class="px-3.5 py-2 text-xs font-bold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition">Log Weight</button>
         </div>
       </div>
+
+      <!-- Weight Line Graph -->
+      <div id="weightChartContainer" class="w-full rounded-xl bg-slate-50 border border-slate-200 p-3">
+        <div class="text-xs text-slate-400 text-center py-6">Log at least 1 weight entry to see your trend graph.</div>
+      </div>
+
+      <!-- Weight History Cards -->
       <div id="weightHistoryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
     </section>
 
@@ -295,23 +298,13 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4 text-sm">
-        <!-- Body & Goals Tab -->
         <div id="tab-goals" class="space-y-4">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">Body Metrics (Mifflin-St Jeor)</div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Height (cm)</label>
-                <input id="profileHeight" type="number" step="0.5" placeholder="175" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Weight (kg)</label>
-                <input id="profileWeight" type="number" step="0.1" placeholder="72" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Age</label>
-                <input id="profileAge" type="number" min="10" max="120" placeholder="26" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
-              </div>
+              <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Height (cm)</label><input id="profileHeight" type="number" step="0.5" placeholder="175" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" /></div>
+              <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Weight (kg)</label><input id="profileWeight" type="number" step="0.1" placeholder="72" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" /></div>
+              <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Age</label><input id="profileAge" type="number" min="10" max="120" placeholder="26" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" /></div>
               <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sex</label>
                 <select id="profileSex" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white">
@@ -345,7 +338,6 @@
           <button type="button" onclick="saveGoalsFromModal()" class="w-full py-2.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition">Save Body &amp; Goals</button>
         </div>
 
-        <!-- Gemini Tab -->
         <div id="tab-gemini" class="hidden space-y-4">
           <div id="geminiEnvNotice" class="text-xs rounded-lg px-3 py-2 bg-slate-100 text-slate-700"></div>
           <div>
@@ -370,7 +362,6 @@
           </div>
         </div>
 
-        <!-- Supabase Tab -->
         <div id="tab-supabase" class="hidden space-y-4">
           <div id="sbEnvNotice" class="text-xs rounded-lg px-3 py-2 bg-slate-100 text-slate-700"></div>
           <div>
@@ -392,7 +383,6 @@
           </div>
         </div>
 
-        <!-- Backup Tab -->
         <div id="tab-backup" class="hidden space-y-4">
           <p class="text-xs text-slate-600">Export your meal logs, weekly weight logs, and goals as JSON, or restore from a backup.</p>
           <div class="flex gap-2">
@@ -614,9 +604,9 @@
       initSupabaseClient(); updateStatusPills(); showToast('Cleared Supabase overrides.', 'info');
     }
 
-    // --- Weekly Weight ---
+    // --- Weekly Weight (uses top date picker) ---
     async function logWeeklyWeight() {
-      const log_date = document.getElementById('weightDateInput').value || getLocalToday();
+      const log_date = state.date || getLocalToday();
       const weight_kg = Number(document.getElementById('weightKgInput').value);
       const notes = document.getElementById('weightNotesInput').value.trim();
       if (!weight_kg || weight_kg < 20 || weight_kg > 350) { showToast('Enter a valid weight in kg.', 'error'); return; }
@@ -642,6 +632,79 @@
       state.weights = state.weights.filter(w => w.id !== id);
       persistWeights(); renderDashboard(); showToast('Weight entry removed.', 'info');
       if (state.supabaseClient) await state.supabaseClient.from('weight_logs').delete().eq('id', id);
+    }
+
+    function renderWeightChart() {
+      const container = document.getElementById('weightChartContainer');
+      const sorted = [...state.weights].sort((a, b) => a.log_date.localeCompare(b.log_date));
+      if (!sorted.length) {
+        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">Log at least 1 weight entry to see your trend graph.</div>`;
+        return;
+      }
+
+      const W = 760, H = 220;
+      const padL = 48, padR = 24, padT = 22, padB = 34;
+      const vals = sorted.map(d => Number(d.weight_kg));
+      let minVal = Math.min(...vals);
+      let maxVal = Math.max(...vals);
+      if (minVal === maxVal) { minVal -= 1; maxVal += 1; }
+      else { const buf = (maxVal - minVal) * 0.15; minVal -= buf; maxVal += buf; }
+
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const xFor = (i) => sorted.length === 1 ? padL + plotW / 2 : padL + (i / (sorted.length - 1)) * plotW;
+      const yFor = (v) => padT + (1 - (v - minVal) / (maxVal - minVal)) * plotH;
+
+      const pts = sorted.map((d, i) => ({ x: xFor(i), y: yFor(Number(d.weight_kg)), d }));
+      const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaPath = sorted.length > 1
+        ? `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(H - padB).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(H - padB).toFixed(1)} Z`
+        : '';
+
+      const ticks = 4;
+      const gridLines = Array.from({ length: ticks + 1 }, (_, i) => {
+        const val = minVal + (i / ticks) * (maxVal - minVal);
+        const y = yFor(val);
+        return `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3 3" />
+          <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b">${val.toFixed(1)}</text>
+        `;
+      }).join('');
+
+      const xLabelStep = Math.max(1, Math.ceil(sorted.length / 8));
+      const xLabels = pts.map((p, i) => {
+        if (i % xLabelStep !== 0 && i !== pts.length - 1) return '';
+        const shortDate = p.d.log_date.slice(5);
+        return `<text x="${p.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#64748b">${shortDate}</text>`;
+      }).join('');
+
+      const circles = pts.map(p => {
+        const tip = `${p.d.log_date}: ${p.d.weight_kg} kg${p.d.notes ? ' — ' + escapeHtml(p.d.notes) : ''}`;
+        return `
+          <g>
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#10b981" stroke="#ffffff" stroke-width="2">
+              <title>${tip}</title>
+            </circle>
+            <text x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#0f172a">${p.d.weight_kg}</text>
+          </g>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-52 overflow-visible" role="img" aria-label="Weight trend line graph">
+          <defs>
+            <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          ${areaPath ? `<path d="${areaPath}" fill="url(#weightAreaGrad)" />` : ''}
+          ${sorted.length > 1 ? `<path d="${linePath}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />` : ''}
+          ${xLabels}
+          ${circles}
+        </svg>
+      `;
     }
 
     // --- Gemini Key & Analysis ---
@@ -772,8 +835,18 @@ Return ONLY valid JSON: {"food_name":"...","calories":0,"protein_g":0,"carbs_g":
       if (state.supabaseClient) await state.supabaseClient.from('nutrition_logs').delete().eq('id', id);
     }
 
-    function shiftDate(delta) { const d = new Date(state.date + 'T12:00:00'); d.setDate(d.getDate() + delta); state.date = d.toISOString().split('T')[0]; document.getElementById('datePicker').value = state.date; renderDashboard(); }
-    function jumpToToday() { state.date = getLocalToday(); document.getElementById('datePicker').value = state.date; renderDashboard(); }
+    function shiftDate(delta) {
+      const d = new Date(state.date + 'T12:00:00');
+      d.setDate(d.getDate() + delta);
+      state.date = d.toISOString().split('T')[0];
+      document.getElementById('datePicker').value = state.date;
+      renderDashboard();
+    }
+    function jumpToToday() {
+      state.date = getLocalToday();
+      document.getElementById('datePicker').value = state.date;
+      renderDashboard();
+    }
 
     function renderDashboard() {
       const m = computeMetrics();
@@ -782,17 +855,19 @@ Return ONLY valid JSON: {"food_name":"...","calories":0,"protein_g":0,"carbs_g":
       document.getElementById('statBmi').textContent = m.bmi ? m.bmi.toFixed(1) : '--';
       document.getElementById('statTdee').textContent = m.tdee ? `${m.tdee} kcal` : '--';
 
-      // Weight history
-      const sortedW = [...state.weights].sort((a, b) => b.log_date.localeCompare(a.log_date)).slice(0, 8);
+      // Weight delta + active date label + graph + history
+      const sortedW = [...state.weights].sort((a, b) => b.log_date.localeCompare(a.log_date));
       const deltaEl = document.getElementById('weightDeltaText');
       if (sortedW.length >= 2) {
         const diff = (Number(sortedW[0].weight_kg) - Number(sortedW[1].weight_kg)).toFixed(1);
-        deltaEl.textContent = `Latest vs previous check-in: ${diff > 0 ? '+' : ''}${diff} kg`;
+        deltaEl.innerHTML = `Logging for <strong class="text-slate-800">${state.date}</strong> · Latest change: <strong class="text-slate-800">${diff > 0 ? '+' : ''}${diff} kg</strong>`;
       } else {
-        deltaEl.textContent = 'Log your check-in weight once a week to track trend & TDEE.';
+        deltaEl.innerHTML = `Using selected date above: <strong class="text-slate-800">${state.date}</strong>`;
       }
+      renderWeightChart();
+
       const wList = document.getElementById('weightHistoryList');
-      wList.innerHTML = sortedW.length ? sortedW.map(w => `
+      wList.innerHTML = sortedW.length ? sortedW.slice(0, 8).map(w => `
         <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
           <div>
             <div class="text-sm font-bold text-slate-900">${w.weight_kg} kg</div>
@@ -937,9 +1012,9 @@ Return ONLY valid JSON: {"food_name":"...","calories":0,"protein_g":0,"carbs_g":
       loadLocalState();
       const today = getLocalToday();
       document.getElementById('datePicker').value = state.date;
-      document.getElementById('weightDateInput').value = today;
       document.getElementById('datePicker').addEventListener('change', (e) => { state.date = e.target.value || today; renderDashboard(); });
       document.getElementById('inlineKeyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveInlineKey(); });
+      document.getElementById('weightKgInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') logWeeklyWeight(); });
 
       const dropZone = document.getElementById('dropZone'), photoInput = document.getElementById('photoInput');
       dropZone.addEventListener('click', () => photoInput.click());
