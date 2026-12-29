@@ -6,7 +6,6 @@
   <title>NutriSnap — AI Food Nutrition Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Generated on Render by build.sh from environment variables -->
   <script src="./config.js" onerror="window.__CONFIG_MISSING__ = true;"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -52,7 +51,7 @@
     </div>
   </header>
 
-  <!-- Inline API Key Bar (shown only when no Gemini key is provided via Render env or override) -->
+  <!-- Inline API Key Bar -->
   <div id="inlineKeyBar" class="hidden bg-amber-50 border-b border-amber-200">
     <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row sm:items-center gap-2">
       <div class="text-xs font-medium text-amber-900 whitespace-nowrap">
@@ -63,18 +62,12 @@
           <input id="inlineKeyInput" type="password" placeholder="Paste Gemini API key override..."
             class="w-full text-xs bg-white border border-amber-300 rounded-lg px-3 py-2 pr-14 focus:outline-none focus:ring-2 focus:ring-amber-500" />
           <button type="button" onclick="toggleInputVisibility('inlineKeyInput', this)"
-            class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-500 hover:text-slate-800">
-            Show
-          </button>
+            class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-500 hover:text-slate-800">Show</button>
         </div>
         <button type="button" onclick="saveInlineKey()"
-          class="px-3 py-2 text-xs font-semibold rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition whitespace-nowrap">
-          Save Override
-        </button>
+          class="px-3 py-2 text-xs font-semibold rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition whitespace-nowrap">Save Override</button>
         <button type="button" onclick="testGeminiKey('inlineKeyInput')"
-          class="px-3 py-2 text-xs font-semibold rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 transition whitespace-nowrap">
-          Test
-        </button>
+          class="px-3 py-2 text-xs font-semibold rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 transition whitespace-nowrap">Test</button>
       </div>
     </div>
   </div>
@@ -85,21 +78,15 @@
     <!-- Date Switcher -->
     <div class="flex items-center justify-between bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm">
       <button type="button" onclick="shiftDate(-1)"
-        class="px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-200 hover:bg-slate-100 transition">
-        &larr; Prev
-      </button>
+        class="px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-200 hover:bg-slate-100 transition">&larr; Prev</button>
       <div class="flex items-center gap-2">
         <input id="datePicker" type="date"
           class="text-sm font-semibold text-slate-800 bg-transparent border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <button type="button" onclick="jumpToToday()"
-          class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg hover:bg-emerald-100 transition">
-          Today
-        </button>
+          class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg hover:bg-emerald-100 transition">Today</button>
       </div>
       <button type="button" onclick="shiftDate(1)"
-        class="px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-200 hover:bg-slate-100 transition">
-        Next &rarr;
-      </button>
+        class="px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-200 hover:bg-slate-100 transition">Next &rarr;</button>
     </div>
 
     <!-- Top Grid: Daily Summary + Photo Analyzer -->
@@ -108,14 +95,21 @@
       <!-- Daily Summary Card -->
       <section class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Daily Intake</h2>
             <button type="button" onclick="openSettingsModal('goals')"
-              class="text-xs font-medium text-emerald-600 hover:text-emerald-700">
-              Edit Goals
-            </button>
+              class="text-xs font-medium text-emerald-600 hover:text-emerald-700">Body &amp; Goals</button>
           </div>
 
+          <!-- Compact Body Metrics Strip -->
+          <div id="bodyStatsStrip" class="mb-4 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+            <span>Weight: <strong id="statWeight" class="text-slate-900">--</strong></span>
+            <span>Height: <strong id="statHeight" class="text-slate-900">--</strong></span>
+            <span>BMI: <strong id="statBmi" class="text-slate-900">--</strong></span>
+            <span>TDEE: <strong id="statTdee" class="text-slate-900">--</strong></span>
+          </div>
+
+          <!-- Calorie Ring -->
           <div class="flex items-center gap-5 mb-6">
             <div class="relative w-32 h-32 flex-shrink-0">
               <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
@@ -132,12 +126,11 @@
             <div class="space-y-1.5">
               <div class="text-xs font-medium text-slate-500">Remaining</div>
               <div id="calRemaining" class="text-2xl font-bold text-emerald-600">2200 kcal</div>
-              <div id="calPctBadge" class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                0% of goal
-              </div>
+              <div id="calPctBadge" class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0% of goal</div>
             </div>
           </div>
 
+          <!-- Macro Progress Bars -->
           <div class="space-y-3.5">
             <div>
               <div class="flex justify-between text-xs font-medium mb-1">
@@ -179,18 +172,14 @@
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Snap or Upload Food Photo</h2>
           <button type="button" onclick="openManualEntry()"
-            class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition">
-            + Manual Entry
-          </button>
+            class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition">+ Manual Entry</button>
         </div>
 
         <div id="dropZone"
           class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center transition cursor-pointer hover:border-emerald-400 hover:bg-slate-50">
           <input id="photoInput" type="file" accept="image/*" capture="environment" class="hidden" />
           <div id="uploadPrompt" class="space-y-2">
-            <div class="w-12 h-12 mx-auto rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">
-              &#128247;
-            </div>
+            <div class="w-12 h-12 mx-auto rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">&#128247;</div>
             <div class="text-sm font-semibold text-slate-800">Drop a food photo, tap to upload, or open camera</div>
             <div class="text-xs text-slate-500">Supports JPG, PNG, WebP</div>
           </div>
@@ -198,13 +187,9 @@
             <img id="photoPreview" src="" alt="Food preview" class="max-h-56 mx-auto rounded-xl object-contain border border-slate-200" />
             <div class="flex justify-center gap-2">
               <button type="button" id="analyzeBtn" onclick="event.stopPropagation(); analyzePhoto()"
-                class="px-4 py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">
-                Analyze with Gemini AI
-              </button>
+                class="px-4 py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">Analyze with Gemini AI</button>
               <button type="button" onclick="event.stopPropagation(); clearPhoto()"
-                class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                Clear
-              </button>
+                class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Clear</button>
             </div>
           </div>
         </div>
@@ -220,7 +205,6 @@
             <span id="reviewTitle" class="text-xs font-bold uppercase tracking-wide text-slate-600">Review &amp; Log Meal</span>
             <button type="button" onclick="closeReviewPanel()" class="text-xs text-slate-400 hover:text-slate-700">Cancel</button>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="sm:col-span-2">
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Food / Dish Name</label>
@@ -229,8 +213,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Meal Type</label>
-              <select id="revMealType"
-                class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <select id="revMealType" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 <option value="Breakfast">Breakfast</option>
                 <option value="Lunch">Lunch</option>
                 <option value="Dinner">Dinner</option>
@@ -238,30 +221,13 @@
               </select>
             </div>
           </div>
-
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Calories</label>
-              <input id="revCalories" type="number" step="1" min="0" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Protein (g)</label>
-              <input id="revProtein" type="number" step="0.1" min="0" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Carbs (g)</label>
-              <input id="revCarbs" type="number" step="0.1" min="0" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Fat (g)</label>
-              <input id="revFat" type="number" step="0.1" min="0" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Fiber (g)</label>
-              <input id="revFiber" type="number" step="0.1" min="0" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            </div>
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Calories</label><input id="revCalories" type="number" step="1" min="0" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Protein (g)</label><input id="revProtein" type="number" step="0.1" min="0" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Carbs (g)</label><input id="revCarbs" type="number" step="0.1" min="0" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Fat (g)</label><input id="revFat" type="number" step="0.1" min="0" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Fiber (g)</label><input id="revFiber" type="number" step="0.1" min="0" class="w-full text-sm bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
           </div>
-
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200">
             <div class="flex items-center gap-2 text-xs">
               <span class="font-semibold text-slate-600">Serving:</span>
@@ -272,14 +238,32 @@
               <input id="revServing" type="number" step="0.1" min="0.1" value="1" class="w-16 text-xs bg-white border border-slate-300 rounded px-2 py-1" />
             </div>
             <button type="button" id="saveMealBtn" onclick="saveMealFromReview()"
-              class="px-5 py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">
-              Log Meal
-            </button>
+              class="px-5 py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">Log Meal</button>
           </div>
           <p id="revNotes" class="hidden text-[11px] text-slate-500 italic"></p>
         </div>
       </section>
     </div>
+
+    <!-- Weekly Weight Log Section -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Weekly Weight Log</h2>
+          <p id="weightDeltaText" class="text-xs text-slate-500 mt-0.5">Log your check-in weight once a week to track trend &amp; TDEE.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="weightDateInput" type="date" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+          <input id="weightKgInput" type="number" step="0.1" min="20" max="350" placeholder="kg"
+            class="w-24 text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+          <input id="weightNotesInput" type="text" placeholder="Note (optional)"
+            class="w-36 text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+          <button type="button" onclick="logWeeklyWeight()"
+            class="px-3.5 py-2 text-xs font-bold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition">Log Weight</button>
+        </div>
+      </div>
+      <div id="weightHistoryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </section>
 
     <!-- Logged Meals Section -->
     <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
@@ -301,7 +285,7 @@
 
       <div class="flex border-b border-slate-200 bg-slate-50 text-xs font-semibold">
         <button type="button" data-tab="goals" onclick="switchSettingsTab('goals')"
-          class="settings-tab flex-1 py-2.5 border-b-2 border-emerald-600 text-emerald-700 bg-white">Goals</button>
+          class="settings-tab flex-1 py-2.5 border-b-2 border-emerald-600 text-emerald-700 bg-white">Body &amp; Goals</button>
         <button type="button" data-tab="gemini" onclick="switchSettingsTab('gemini')"
           class="settings-tab flex-1 py-2.5 border-b-2 border-transparent text-slate-500">Gemini API</button>
         <button type="button" data-tab="supabase" onclick="switchSettingsTab('supabase')"
@@ -311,34 +295,54 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4 text-sm">
-        <!-- Goals Tab -->
+        <!-- Body & Goals Tab -->
         <div id="tab-goals" class="space-y-4">
-          <div class="flex gap-2">
-            <button type="button" onclick="applyGoalPreset(1800, 145, 160, 60)" class="flex-1 text-xs font-semibold py-2 rounded-lg border border-slate-200 hover:bg-slate-100">Cut (1800)</button>
-            <button type="button" onclick="applyGoalPreset(2200, 150, 220, 70)" class="flex-1 text-xs font-semibold py-2 rounded-lg border border-slate-200 hover:bg-slate-100">Balanced (2200)</button>
-            <button type="button" onclick="applyGoalPreset(2700, 170, 310, 85)" class="flex-1 text-xs font-semibold py-2 rounded-lg border border-slate-200 hover:bg-slate-100">Bulk (2700)</button>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">Body Metrics (Mifflin-St Jeor)</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Height (cm)</label>
+                <input id="profileHeight" type="number" step="0.5" placeholder="175" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Weight (kg)</label>
+                <input id="profileWeight" type="number" step="0.1" placeholder="72" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Age</label>
+                <input id="profileAge" type="number" min="10" max="120" placeholder="26" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sex</label>
+                <select id="profileSex" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+              </div>
+              <div class="col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Activity Level</label>
+                <select id="profileActivity" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+                  <option value="1.2">Sedentary (1.2x)</option>
+                  <option value="1.375">Lightly active (1.375x)</option>
+                  <option value="1.55">Moderately active / Gym (1.55x)</option>
+                  <option value="1.725">Very active (1.725x)</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="applyTdeeGoal('cut')" class="flex-1 text-xs font-semibold py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100">Apply Cut (-400)</button>
+              <button type="button" onclick="applyTdeeGoal('maintain')" class="flex-1 text-xs font-semibold py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100">Apply Maintain</button>
+              <button type="button" onclick="applyTdeeGoal('bulk')" class="flex-1 text-xs font-semibold py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100">Apply Bulk (+300)</button>
+            </div>
           </div>
+
           <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Daily Calories (kcal)</label>
-              <input id="goalCalories" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Protein (g)</label>
-              <input id="goalProtein" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Carbs (g)</label>
-              <input id="goalCarbs" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Fat (g)</label>
-              <input id="goalFat" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-            </div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Daily Calories (kcal)</label><input id="goalCalories" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Protein (g)</label><input id="goalProtein" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Carbs (g)</label><input id="goalCarbs" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Fat (g)</label><input id="goalFat" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
           </div>
-          <button type="button" onclick="saveGoalsFromModal()" class="w-full py-2.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition">
-            Save Goals
-          </button>
+          <button type="button" onclick="saveGoalsFromModal()" class="w-full py-2.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition">Save Body &amp; Goals</button>
         </div>
 
         <!-- Gemini Tab -->
@@ -347,10 +351,8 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Gemini API Key Override (Optional)</label>
             <div class="relative">
-              <input id="modalGeminiKey" type="password" placeholder="Uses GEMINI_API_KEY from Render if blank"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 pr-14 text-sm" />
-              <button type="button" onclick="toggleInputVisibility('modalGeminiKey', this)"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500 hover:text-slate-800">Show</button>
+              <input id="modalGeminiKey" type="password" placeholder="Uses GEMINI_API_KEY from Render if blank" class="w-full border border-slate-300 rounded-lg px-3 py-2 pr-14 text-sm" />
+              <button type="button" onclick="toggleInputVisibility('modalGeminiKey', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500 hover:text-slate-800">Show</button>
             </div>
           </div>
           <div>
@@ -373,16 +375,13 @@
           <div id="sbEnvNotice" class="text-xs rounded-lg px-3 py-2 bg-slate-100 text-slate-700"></div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Supabase URL Override (Optional)</label>
-            <input id="modalSbUrl" type="url" placeholder="Uses SUPABASE_URL from Render if blank"
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="modalSbUrl" type="url" placeholder="Uses SUPABASE_URL from Render if blank" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Supabase Anon Key Override (Optional)</label>
             <div class="relative">
-              <input id="modalSbKey" type="password" placeholder="Uses SUPABASE_ANON_KEY from Render if blank"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 pr-14 text-sm" />
-              <button type="button" onclick="toggleInputVisibility('modalSbKey', this)"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500 hover:text-slate-800">Show</button>
+              <input id="modalSbKey" type="password" placeholder="Uses SUPABASE_ANON_KEY from Render if blank" class="w-full border border-slate-300 rounded-lg px-3 py-2 pr-14 text-sm" />
+              <button type="button" onclick="toggleInputVisibility('modalSbKey', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500 hover:text-slate-800">Show</button>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
@@ -395,7 +394,7 @@
 
         <!-- Backup Tab -->
         <div id="tab-backup" class="hidden space-y-4">
-          <p class="text-xs text-slate-600">Export your meal logs and goals as JSON, or restore from a previous backup.</p>
+          <p class="text-xs text-slate-600">Export your meal logs, weekly weight logs, and goals as JSON, or restore from a backup.</p>
           <div class="flex gap-2">
             <button type="button" onclick="exportBackup()" class="flex-1 py-2.5 text-xs font-bold rounded-lg bg-slate-900 text-white hover:bg-slate-800">Export JSON</button>
             <label class="flex-1 py-2.5 text-xs font-bold rounded-lg border border-slate-300 text-center cursor-pointer hover:bg-slate-100">
@@ -414,21 +413,14 @@
   <script>
     const memoryStore = {};
     const safeStorage = {
-      get(key) {
-        try { return window.localStorage.getItem(key); } catch { return memoryStore[key] ?? null; }
-      },
-      set(key, val) {
-        memoryStore[key] = val;
-        try { window.localStorage.setItem(key, val); } catch {}
-      },
-      remove(key) {
-        delete memoryStore[key];
-        try { window.localStorage.removeItem(key); } catch {}
-      }
+      get(key) { try { return window.localStorage.getItem(key); } catch { return memoryStore[key] ?? null; } },
+      set(key, val) { memoryStore[key] = val; try { window.localStorage.setItem(key, val); } catch {} },
+      remove(key) { delete memoryStore[key]; try { window.localStorage.removeItem(key); } catch {} }
     };
 
     const KEYS = {
       logs: 'nutrisnap_logs_v2',
+      weights: 'nutrisnap_weights_v1',
       goals: 'nutrisnap_goals_v2',
       geminiKeyOverride: 'nutrisnap_gemini_key_override',
       geminiModelOverride: 'nutrisnap_gemini_model_override',
@@ -436,7 +428,10 @@
       sbKeyOverride: 'nutrisnap_sb_key_override'
     };
 
-    const DEFAULT_GOALS = { daily_calories: 2200, protein_g: 150, carbs_g: 220, fat_g: 70 };
+    const DEFAULT_GOALS = {
+      daily_calories: 2200, protein_g: 150, carbs_g: 220, fat_g: 70,
+      height_cm: null, weight_kg: null, age_years: 26, sex: 'male', activity_multiplier: 1.55
+    };
 
     const envCfg = (typeof window.NUTRISNAP_CONFIG === 'object' && window.NUTRISNAP_CONFIG) ? window.NUTRISNAP_CONFIG : {};
     const envGeminiKey = (envCfg.GEMINI_API_KEY || '').trim();
@@ -447,15 +442,10 @@
     let state = {
       date: getLocalToday(),
       logs: [],
+      weights: [],
       goals: { ...DEFAULT_GOALS },
-      geminiKeyOverride: '',
-      geminiModelOverride: '',
-      sbUrlOverride: '',
-      sbKeyOverride: '',
-      editingId: null,
-      currentImageBase64: null,
-      currentImageMime: null,
-      supabaseClient: null
+      geminiKeyOverride: '', geminiModelOverride: '', sbUrlOverride: '', sbKeyOverride: '',
+      editingId: null, currentImageBase64: null, currentImageMime: null, supabaseClient: null
     };
 
     const getEffectiveGeminiKey = () => state.geminiKeyOverride || envGeminiKey;
@@ -465,17 +455,12 @@
 
     function getLocalToday() {
       const d = new Date();
-      const offset = d.getTimezoneOffset();
-      return new Date(d.getTime() - offset * 60000).toISOString().split('T')[0];
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
     }
 
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toastContainer');
-      const colors = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-rose-600 text-white',
-        info: 'bg-slate-900 text-white'
-      };
+      const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-slate-900 text-white' };
       const el = document.createElement('div');
       el.className = `pointer-events-auto text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg transition-opacity duration-300 ${colors[type] || colors.info}`;
       el.textContent = msg;
@@ -486,12 +471,13 @@
     function toggleInputVisibility(inputId, btn) {
       const input = document.getElementById(inputId);
       if (!input) return;
-      if (input.type === 'password') { input.type = 'text'; btn.textContent = 'Hide'; }
-      else { input.type = 'password'; btn.textContent = 'Show'; }
+      input.type = input.type === 'password' ? 'text' : 'password';
+      btn.textContent = input.type === 'password' ? 'Show' : 'Hide';
     }
 
     function loadLocalState() {
       try { state.logs = JSON.parse(safeStorage.get(KEYS.logs)) || []; } catch { state.logs = []; }
+      try { state.weights = JSON.parse(safeStorage.get(KEYS.weights)) || []; } catch { state.weights = []; }
       try { state.goals = { ...DEFAULT_GOALS, ...(JSON.parse(safeStorage.get(KEYS.goals)) || {}) }; } catch { state.goals = { ...DEFAULT_GOALS }; }
       state.geminiKeyOverride = safeStorage.get(KEYS.geminiKeyOverride) || '';
       state.geminiModelOverride = safeStorage.get(KEYS.geminiModelOverride) || '';
@@ -500,7 +486,27 @@
     }
 
     function persistLogs() { safeStorage.set(KEYS.logs, JSON.stringify(state.logs)); }
+    function persistWeights() { safeStorage.set(KEYS.weights, JSON.stringify(state.weights)); }
     function persistGoals() { safeStorage.set(KEYS.goals, JSON.stringify(state.goals)); }
+
+    function computeMetrics() {
+      const latestWeight = state.weights.length
+        ? [...state.weights].sort((a, b) => b.log_date.localeCompare(a.log_date))[0].weight_kg
+        : state.goals.weight_kg;
+      const h = Number(state.goals.height_cm);
+      const w = Number(latestWeight);
+      const age = Number(state.goals.age_years) || 26;
+      const act = Number(state.goals.activity_multiplier) || 1.55;
+      const bmi = (h > 0 && w > 0) ? (w / ((h / 100) ** 2)) : null;
+      let tdee = null;
+      if (h > 0 && w > 0) {
+        const bmr = state.goals.sex === 'female'
+          ? (10 * w + 6.25 * h - 5 * age - 161)
+          : (10 * w + 6.25 * h - 5 * age + 5);
+        tdee = Math.round(bmr * act);
+      }
+      return { latestWeight: w || null, height: h || null, bmi, tdee };
+    }
 
     function updateStatusPills() {
       const keyBar = document.getElementById('inlineKeyBar');
@@ -524,7 +530,6 @@
       document.getElementById('geminiEnvNotice').textContent = envGeminiKey
         ? `Render env GEMINI_API_KEY is configured (model: ${envGeminiModel}).`
         : 'Render env GEMINI_API_KEY is not set; you can enter a local override below.';
-
       document.getElementById('sbEnvNotice').textContent = (envSbUrl && envSbKey)
         ? 'Render env SUPABASE_URL and SUPABASE_ANON_KEY are configured.'
         : 'Render env SUPABASE_URL / SUPABASE_ANON_KEY are not set; you can enter local overrides below.';
@@ -549,21 +554,10 @@
 
     // --- Supabase ---
     function initSupabaseClient() {
-      const url = getEffectiveSbUrl();
-      const key = getEffectiveSbKey();
-      if (!url || !key || !window.supabase) {
-        state.supabaseClient = null;
-        setSyncStatus('local', 'Local Only');
-        return null;
-      }
-      try {
-        state.supabaseClient = window.supabase.createClient(url, key);
-        return state.supabaseClient;
-      } catch {
-        state.supabaseClient = null;
-        setSyncStatus('error', 'Sync Error');
-        return null;
-      }
+      const url = getEffectiveSbUrl(), key = getEffectiveSbKey();
+      if (!url || !key || !window.supabase) { state.supabaseClient = null; setSyncStatus('local', 'Local Only'); return null; }
+      try { state.supabaseClient = window.supabase.createClient(url, key); return state.supabaseClient; }
+      catch { state.supabaseClient = null; setSyncStatus('error', 'Sync Error'); return null; }
     }
 
     async function saveAndConnectSupabase() {
@@ -571,181 +565,155 @@
       state.sbKeyOverride = document.getElementById('modalSbKey').value.trim();
       safeStorage.set(KEYS.sbUrlOverride, state.sbUrlOverride);
       safeStorage.set(KEYS.sbKeyOverride, state.sbKeyOverride);
-      initSupabaseClient();
-      updateStatusPills();
-      const ok = await testSupabaseConnection();
-      if (ok) await syncFromSupabase();
+      initSupabaseClient(); updateStatusPills();
+      if (await testSupabaseConnection()) await syncFromSupabase();
     }
 
     async function testSupabaseConnection() {
       if (!state.supabaseClient) initSupabaseClient();
-      if (!state.supabaseClient) {
-        showToast('Set SUPABASE_URL and SUPABASE_ANON_KEY in Render or add overrides.', 'error');
-        return false;
-      }
+      if (!state.supabaseClient) { showToast('Set SUPABASE_URL and SUPABASE_ANON_KEY in Render or add overrides.', 'error'); return false; }
       const { error } = await state.supabaseClient.from('nutrition_goals').select('id').limit(1);
-      if (error) {
-        setSyncStatus('error', 'Sync Error');
-        showToast(`Supabase error: ${error.message}`, 'error');
-        return false;
-      }
-      setSyncStatus('synced', 'Supabase Synced');
-      showToast('Connected to Supabase!', 'success');
-      return true;
+      if (error) { setSyncStatus('error', 'Sync Error'); showToast(`Supabase error: ${error.message}`, 'error'); return false; }
+      setSyncStatus('synced', 'Supabase Synced'); showToast('Connected to Supabase!', 'success'); return true;
     }
 
     async function syncFromSupabase() {
       if (!state.supabaseClient) return;
       try {
-        const [{ data: logs, error: lErr }, { data: goals, error: gErr }] = await Promise.all([
+        const [{ data: logs, error: lErr }, { data: goals, error: gErr }, { data: weights, error: wErr }] = await Promise.all([
           state.supabaseClient.from('nutrition_logs').select('*').order('created_at', { ascending: false }),
-          state.supabaseClient.from('nutrition_goals').select('*').eq('id', 'default').maybeSingle()
+          state.supabaseClient.from('nutrition_goals').select('*').eq('id', 'default').maybeSingle(),
+          state.supabaseClient.from('weight_logs').select('*').order('log_date', { ascending: false })
         ]);
         if (lErr || gErr) throw (lErr || gErr);
-        if (Array.isArray(logs)) {
-          state.logs = logs.map(r => ({
-            id: r.id, log_date: r.log_date, meal_type: r.meal_type, food_name: r.food_name,
-            calories: Number(r.calories) || 0, protein_g: Number(r.protein_g) || 0,
-            carbs_g: Number(r.carbs_g) || 0, fat_g: Number(r.fat_g) || 0,
-            fiber_g: Number(r.fiber_g) || 0, serving_multiplier: Number(r.serving_multiplier) || 1,
-            created_at: r.created_at
-          }));
-          persistLogs();
-        }
+        if (Array.isArray(logs)) { state.logs = logs; persistLogs(); }
+        if (!wErr && Array.isArray(weights)) { state.weights = weights; persistWeights(); }
         if (goals) {
           state.goals = {
+            ...DEFAULT_GOALS,
             daily_calories: Number(goals.daily_calories) || 2200,
             protein_g: Number(goals.protein_g) || 150,
             carbs_g: Number(goals.carbs_g) || 220,
-            fat_g: Number(goals.fat_g) || 70
+            fat_g: Number(goals.fat_g) || 70,
+            height_cm: goals.height_cm ?? null,
+            weight_kg: goals.weight_kg ?? null,
+            age_years: goals.age_years ?? 26,
+            sex: goals.sex || 'male',
+            activity_multiplier: goals.activity_multiplier ?? 1.55
           };
           persistGoals();
         }
-        setSyncStatus('synced', 'Supabase Synced');
-        renderDashboard();
-        showToast('Synced with Supabase.', 'success');
-      } catch (e) {
-        setSyncStatus('error', 'Sync Error');
-        showToast(`Sync failed: ${e.message}`, 'error');
-      }
+        setSyncStatus('synced', 'Supabase Synced'); renderDashboard(); showToast('Synced with Supabase.', 'success');
+      } catch (e) { setSyncStatus('error', 'Sync Error'); showToast(`Sync failed: ${e.message}`, 'error'); }
     }
 
     function disconnectSupabase() {
-      state.sbUrlOverride = '';
-      state.sbKeyOverride = '';
-      safeStorage.remove(KEYS.sbUrlOverride);
-      safeStorage.remove(KEYS.sbKeyOverride);
-      document.getElementById('modalSbUrl').value = '';
-      document.getElementById('modalSbKey').value = '';
-      initSupabaseClient();
-      updateStatusPills();
-      showToast('Cleared Supabase overrides.', 'info');
+      state.sbUrlOverride = ''; state.sbKeyOverride = '';
+      safeStorage.remove(KEYS.sbUrlOverride); safeStorage.remove(KEYS.sbKeyOverride);
+      document.getElementById('modalSbUrl').value = ''; document.getElementById('modalSbKey').value = '';
+      initSupabaseClient(); updateStatusPills(); showToast('Cleared Supabase overrides.', 'info');
     }
 
-    // --- Gemini Key ---
+    // --- Weekly Weight ---
+    async function logWeeklyWeight() {
+      const log_date = document.getElementById('weightDateInput').value || getLocalToday();
+      const weight_kg = Number(document.getElementById('weightKgInput').value);
+      const notes = document.getElementById('weightNotesInput').value.trim();
+      if (!weight_kg || weight_kg < 20 || weight_kg > 350) { showToast('Enter a valid weight in kg.', 'error'); return; }
+
+      const entry = {
+        id: crypto.randomUUID ? crypto.randomUUID() : `w_${Date.now()}`,
+        log_date, weight_kg, notes, created_at: new Date().toISOString()
+      };
+      state.weights = [entry, ...state.weights.filter(w => w.log_date !== log_date)];
+      state.goals.weight_kg = weight_kg;
+      persistWeights(); persistGoals(); renderDashboard();
+      document.getElementById('weightKgInput').value = '';
+      document.getElementById('weightNotesInput').value = '';
+      showToast(`Logged ${weight_kg} kg for ${log_date}`, 'success');
+
+      if (state.supabaseClient) {
+        await state.supabaseClient.from('weight_logs').upsert(entry);
+        await state.supabaseClient.from('nutrition_goals').upsert({ id: 'default', ...state.goals, updated_at: new Date().toISOString() });
+      }
+    }
+
+    async function deleteWeight(id) {
+      state.weights = state.weights.filter(w => w.id !== id);
+      persistWeights(); renderDashboard(); showToast('Weight entry removed.', 'info');
+      if (state.supabaseClient) await state.supabaseClient.from('weight_logs').delete().eq('id', id);
+    }
+
+    // --- Gemini Key & Analysis ---
     function saveInlineKey() {
       const val = document.getElementById('inlineKeyInput').value.trim();
       if (!val) { showToast('Paste a Gemini API key first.', 'error'); return; }
-      state.geminiKeyOverride = val;
-      safeStorage.set(KEYS.geminiKeyOverride, val);
-      updateStatusPills();
-      showToast('Gemini API key override saved!', 'success');
+      state.geminiKeyOverride = val; safeStorage.set(KEYS.geminiKeyOverride, val); updateStatusPills(); showToast('Gemini API key override saved!', 'success');
     }
-
     function saveGeminiFromModal() {
       state.geminiKeyOverride = document.getElementById('modalGeminiKey').value.trim();
       state.geminiModelOverride = document.getElementById('modalGeminiModel').value;
       safeStorage.set(KEYS.geminiKeyOverride, state.geminiKeyOverride);
       safeStorage.set(KEYS.geminiModelOverride, state.geminiModelOverride);
-      updateStatusPills();
-      showToast('Gemini settings saved.', 'success');
+      updateStatusPills(); showToast('Gemini settings saved.', 'success');
     }
-
     function clearGeminiKey() {
-      state.geminiKeyOverride = '';
-      safeStorage.remove(KEYS.geminiKeyOverride);
-      document.getElementById('modalGeminiKey').value = '';
-      document.getElementById('inlineKeyInput').value = '';
-      updateStatusPills();
-      showToast('Cleared Gemini key override.', 'info');
+      state.geminiKeyOverride = ''; safeStorage.remove(KEYS.geminiKeyOverride);
+      document.getElementById('modalGeminiKey').value = ''; document.getElementById('inlineKeyInput').value = '';
+      updateStatusPills(); showToast('Cleared Gemini key override.', 'info');
     }
-
     async function testGeminiKey(inputId) {
       const key = (document.getElementById(inputId)?.value.trim()) || getEffectiveGeminiKey();
       if (!key) { showToast('No Gemini API key available to test.', 'error'); return; }
       showToast('Testing Gemini API key...', 'info');
       try {
-        const model = getEffectiveGeminiModel();
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply OK' }] }] })
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${getEffectiveGeminiModel()}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply OK' }] }] })
         });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err?.error?.message || `HTTP ${res.status}`);
-        }
+        if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err?.error?.message || `HTTP ${res.status}`); }
         showToast('Gemini API key is valid!', 'success');
-      } catch (e) {
-        showToast(`Key test failed: ${e.message}`, 'error');
-      }
+      } catch (e) { showToast(`Key test failed: ${e.message}`, 'error'); }
     }
 
-    // --- Photo Upload & Analysis ---
     function handlePhotoFile(file) {
       if (!file || !file.type.startsWith('image/')) { showToast('Please select a valid image file.', 'error'); return; }
       const reader = new FileReader();
       reader.onload = (e) => {
-        const dataUrl = e.target.result;
         state.currentImageMime = file.type;
-        state.currentImageBase64 = dataUrl.split(',')[1];
-        document.getElementById('photoPreview').src = dataUrl;
+        state.currentImageBase64 = e.target.result.split(',')[1];
+        document.getElementById('photoPreview').src = e.target.result;
         document.getElementById('uploadPrompt').classList.add('hidden');
         document.getElementById('previewWrapper').classList.remove('hidden');
       };
       reader.readAsDataURL(file);
     }
-
     function clearPhoto() {
-      state.currentImageBase64 = null;
-      state.currentImageMime = null;
-      document.getElementById('photoInput').value = '';
-      document.getElementById('photoPreview').src = '';
-      document.getElementById('uploadPrompt').classList.remove('hidden');
-      document.getElementById('previewWrapper').classList.add('hidden');
+      state.currentImageBase64 = null; state.currentImageMime = null;
+      document.getElementById('photoInput').value = ''; document.getElementById('photoPreview').src = '';
+      document.getElementById('uploadPrompt').classList.remove('hidden'); document.getElementById('previewWrapper').classList.add('hidden');
     }
 
     async function analyzePhoto() {
       const apiKey = getEffectiveGeminiKey();
       if (!apiKey) { showToast('Set GEMINI_API_KEY in Render or add an override.', 'error'); openSettingsModal('gemini'); return; }
       if (!state.currentImageBase64) return;
-
       document.getElementById('analysisLoading').classList.remove('hidden');
       document.getElementById('reviewPanel').classList.add('hidden');
-
-      const prompt = `Analyze this food photo and estimate its nutritional values for the entire visible serving.
-Return ONLY valid JSON matching this exact schema (no markdown fences):
-{"food_name":"short descriptive dish name","calories":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0,"notes":"brief portion assumption"}`;
-
+      const m = computeMetrics();
+      const ctx = (m.height || m.latestWeight) ? `User context: height ${m.height || '?'} cm, weight ${m.latestWeight || '?'} kg.` : '';
+      const prompt = `Analyze this food photo and estimate nutrition for the entire visible serving. ${ctx}
+Return ONLY valid JSON: {"food_name":"...","calories":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0,"notes":"..."}`;
       try {
-        const model = getEffectiveGeminiModel();
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${getEffectiveGeminiModel()}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: state.currentImageMime, data: state.currentImageBase64 } }] }],
             generationConfig: { responseMimeType: 'application/json' }
           })
         });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err?.error?.message || `HTTP ${res.status}`);
-        }
+        if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err?.error?.message || `HTTP ${res.status}`); }
         const data = await res.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
-
+        const parsed = JSON.parse((data?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/g, '').trim());
         state.editingId = null;
         document.getElementById('reviewTitle').textContent = 'Review AI Estimate';
         document.getElementById('saveMealBtn').textContent = 'Log Meal';
@@ -757,46 +725,28 @@ Return ONLY valid JSON matching this exact schema (no markdown fences):
         document.getElementById('revFiber').value = Math.round((Number(parsed.fiber_g) || 0) * 10) / 10;
         document.getElementById('revServing').value = 1;
         const notesEl = document.getElementById('revNotes');
-        if (parsed.notes) { notesEl.textContent = `Estimate note: ${parsed.notes}`; notesEl.classList.remove('hidden'); }
-        else { notesEl.classList.add('hidden'); }
+        if (parsed.notes) { notesEl.textContent = `Estimate note: ${parsed.notes}`; notesEl.classList.remove('hidden'); } else { notesEl.classList.add('hidden'); }
         document.getElementById('reviewPanel').classList.remove('hidden');
         showToast('Food analyzed! Review and log it.', 'success');
-      } catch (e) {
-        showToast(`Analysis failed: ${e.message}`, 'error');
-      } finally {
-        document.getElementById('analysisLoading').classList.add('hidden');
-      }
+      } catch (e) { showToast(`Analysis failed: ${e.message}`, 'error'); }
+      finally { document.getElementById('analysisLoading').classList.add('hidden'); }
     }
 
-    // --- Manual Entry / Review ---
+    // --- Meals ---
     function openManualEntry() {
-      state.editingId = null;
-      document.getElementById('reviewTitle').textContent = 'Manual Meal Entry';
-      document.getElementById('saveMealBtn').textContent = 'Log Meal';
+      state.editingId = null; document.getElementById('reviewTitle').textContent = 'Manual Meal Entry'; document.getElementById('saveMealBtn').textContent = 'Log Meal';
       ['revFoodName','revCalories','revProtein','revCarbs','revFat','revFiber'].forEach(id => document.getElementById(id).value = '');
-      document.getElementById('revServing').value = 1;
-      document.getElementById('revNotes').classList.add('hidden');
-      document.getElementById('reviewPanel').classList.remove('hidden');
+      document.getElementById('revServing').value = 1; document.getElementById('revNotes').classList.add('hidden'); document.getElementById('reviewPanel').classList.remove('hidden');
     }
-
     function editMeal(id) {
-      const m = state.logs.find(x => x.id === id);
-      if (!m) return;
-      state.editingId = id;
-      document.getElementById('reviewTitle').textContent = 'Edit Meal';
-      document.getElementById('saveMealBtn').textContent = 'Update Meal';
-      document.getElementById('revFoodName').value = m.food_name;
-      document.getElementById('revMealType').value = m.meal_type;
-      document.getElementById('revCalories').value = m.calories;
-      document.getElementById('revProtein').value = m.protein_g;
-      document.getElementById('revCarbs').value = m.carbs_g;
-      document.getElementById('revFat').value = m.fat_g;
-      document.getElementById('revFiber').value = m.fiber_g;
-      document.getElementById('revServing').value = m.serving_multiplier || 1;
-      document.getElementById('revNotes').classList.add('hidden');
-      document.getElementById('reviewPanel').classList.remove('hidden');
+      const m = state.logs.find(x => x.id === id); if (!m) return;
+      state.editingId = id; document.getElementById('reviewTitle').textContent = 'Edit Meal'; document.getElementById('saveMealBtn').textContent = 'Update Meal';
+      document.getElementById('revFoodName').value = m.food_name; document.getElementById('revMealType').value = m.meal_type;
+      document.getElementById('revCalories').value = m.calories; document.getElementById('revProtein').value = m.protein_g;
+      document.getElementById('revCarbs').value = m.carbs_g; document.getElementById('revFat').value = m.fat_g;
+      document.getElementById('revFiber').value = m.fiber_g; document.getElementById('revServing').value = m.serving_multiplier || 1;
+      document.getElementById('revNotes').classList.add('hidden'); document.getElementById('reviewPanel').classList.remove('hidden');
     }
-
     function closeReviewPanel() { document.getElementById('reviewPanel').classList.add('hidden'); state.editingId = null; }
     function setServing(mult) { document.getElementById('revServing').value = mult; }
 
@@ -805,79 +755,65 @@ Return ONLY valid JSON matching this exact schema (no markdown fences):
       if (!food_name) { showToast('Enter a food name.', 'error'); return; }
       const entry = {
         id: state.editingId || (crypto.randomUUID ? crypto.randomUUID() : `meal_${Date.now()}`),
-        log_date: state.date,
-        meal_type: document.getElementById('revMealType').value,
-        food_name,
-        calories: Number(document.getElementById('revCalories').value) || 0,
-        protein_g: Number(document.getElementById('revProtein').value) || 0,
-        carbs_g: Number(document.getElementById('revCarbs').value) || 0,
-        fat_g: Number(document.getElementById('revFat').value) || 0,
-        fiber_g: Number(document.getElementById('revFiber').value) || 0,
-        serving_multiplier: Number(document.getElementById('revServing').value) || 1,
+        log_date: state.date, meal_type: document.getElementById('revMealType').value, food_name,
+        calories: Number(document.getElementById('revCalories').value) || 0, protein_g: Number(document.getElementById('revProtein').value) || 0,
+        carbs_g: Number(document.getElementById('revCarbs').value) || 0, fat_g: Number(document.getElementById('revFat').value) || 0,
+        fiber_g: Number(document.getElementById('revFiber').value) || 0, serving_multiplier: Number(document.getElementById('revServing').value) || 1,
         created_at: new Date().toISOString()
       };
-
-      if (state.editingId) {
-        const idx = state.logs.findIndex(x => x.id === state.editingId);
-        if (idx >= 0) { entry.log_date = state.logs[idx].log_date; state.logs[idx] = entry; }
-      } else {
-        state.logs.unshift(entry);
-      }
-
-      persistLogs();
-      renderDashboard();
-      closeReviewPanel();
-      clearPhoto();
-      showToast(state.editingId ? 'Meal updated!' : 'Meal logged!', 'success');
-
-      if (state.supabaseClient) {
-        const { error } = await state.supabaseClient.from('nutrition_logs').upsert(entry);
-        if (error) { setSyncStatus('error', 'Sync Error'); showToast(`Cloud save failed: ${error.message}`, 'error'); }
-        else { setSyncStatus('synced', 'Supabase Synced'); }
-      }
+      if (state.editingId) { const i = state.logs.findIndex(x => x.id === state.editingId); if (i >= 0) { entry.log_date = state.logs[i].log_date; state.logs[i] = entry; } }
+      else state.logs.unshift(entry);
+      persistLogs(); renderDashboard(); closeReviewPanel(); clearPhoto(); showToast(state.editingId ? 'Meal updated!' : 'Meal logged!', 'success');
+      if (state.supabaseClient) { const { error } = await state.supabaseClient.from('nutrition_logs').upsert(entry); if (error) setSyncStatus('error', 'Sync Error'); }
     }
 
     async function deleteMeal(id) {
-      state.logs = state.logs.filter(x => x.id !== id);
-      persistLogs();
-      renderDashboard();
-      showToast('Meal deleted.', 'info');
-      if (state.supabaseClient) {
-        const { error } = await state.supabaseClient.from('nutrition_logs').delete().eq('id', id);
-        if (error) showToast(`Cloud delete failed: ${error.message}`, 'error');
-      }
+      state.logs = state.logs.filter(x => x.id !== id); persistLogs(); renderDashboard(); showToast('Meal deleted.', 'info');
+      if (state.supabaseClient) await state.supabaseClient.from('nutrition_logs').delete().eq('id', id);
     }
 
-    function shiftDate(delta) {
-      const d = new Date(state.date + 'T12:00:00');
-      d.setDate(d.getDate() + delta);
-      state.date = d.toISOString().split('T')[0];
-      document.getElementById('datePicker').value = state.date;
-      renderDashboard();
-    }
-
-    function jumpToToday() {
-      state.date = getLocalToday();
-      document.getElementById('datePicker').value = state.date;
-      renderDashboard();
-    }
+    function shiftDate(delta) { const d = new Date(state.date + 'T12:00:00'); d.setDate(d.getDate() + delta); state.date = d.toISOString().split('T')[0]; document.getElementById('datePicker').value = state.date; renderDashboard(); }
+    function jumpToToday() { state.date = getLocalToday(); document.getElementById('datePicker').value = state.date; renderDashboard(); }
 
     function renderDashboard() {
+      const m = computeMetrics();
+      document.getElementById('statWeight').textContent = m.latestWeight ? `${m.latestWeight} kg` : '--';
+      document.getElementById('statHeight').textContent = m.height ? `${m.height} cm` : '--';
+      document.getElementById('statBmi').textContent = m.bmi ? m.bmi.toFixed(1) : '--';
+      document.getElementById('statTdee').textContent = m.tdee ? `${m.tdee} kcal` : '--';
+
+      // Weight history
+      const sortedW = [...state.weights].sort((a, b) => b.log_date.localeCompare(a.log_date)).slice(0, 8);
+      const deltaEl = document.getElementById('weightDeltaText');
+      if (sortedW.length >= 2) {
+        const diff = (Number(sortedW[0].weight_kg) - Number(sortedW[1].weight_kg)).toFixed(1);
+        deltaEl.textContent = `Latest vs previous check-in: ${diff > 0 ? '+' : ''}${diff} kg`;
+      } else {
+        deltaEl.textContent = 'Log your check-in weight once a week to track trend & TDEE.';
+      }
+      const wList = document.getElementById('weightHistoryList');
+      wList.innerHTML = sortedW.length ? sortedW.map(w => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+          <div>
+            <div class="text-sm font-bold text-slate-900">${w.weight_kg} kg</div>
+            <div class="text-[11px] text-slate-500">${w.log_date}${w.notes ? ` · ${escapeHtml(w.notes)}` : ''}</div>
+          </div>
+          <button type="button" onclick="deleteWeight('${w.id}')" class="text-xs text-slate-400 hover:text-rose-600">&times;</button>
+        </div>
+      `).join('') : `<div class="col-span-full text-xs text-slate-400 py-2">No weekly weight entries yet.</div>`;
+
+      // Meals & macros
       const dayLogs = state.logs.filter(l => l.log_date === state.date);
-      const totals = dayLogs.reduce((acc, m) => {
-        const s = Number(m.serving_multiplier) || 1;
-        acc.cal += (Number(m.calories) || 0) * s;
-        acc.pro += (Number(m.protein_g) || 0) * s;
-        acc.carb += (Number(m.carbs_g) || 0) * s;
-        acc.fat += (Number(m.fat_g) || 0) * s;
-        acc.fiber += (Number(m.fiber_g) || 0) * s;
+      const totals = dayLogs.reduce((acc, item) => {
+        const s = Number(item.serving_multiplier) || 1;
+        acc.cal += (Number(item.calories) || 0) * s; acc.pro += (Number(item.protein_g) || 0) * s;
+        acc.carb += (Number(item.carbs_g) || 0) * s; acc.fat += (Number(item.fat_g) || 0) * s; acc.fiber += (Number(item.fiber_g) || 0) * s;
         return acc;
       }, { cal: 0, pro: 0, carb: 0, fat: 0, fiber: 0 });
 
       const g = state.goals;
       const pct = g.daily_calories > 0 ? Math.round((totals.cal / g.daily_calories) * 100) : 0;
       const rem = Math.round(g.daily_calories - totals.cal);
-
       document.getElementById('calConsumed').textContent = Math.round(totals.cal);
       document.getElementById('calGoalLabel').textContent = Math.round(g.daily_calories);
       const remEl = document.getElementById('calRemaining');
@@ -885,70 +821,42 @@ Return ONLY valid JSON matching this exact schema (no markdown fences):
       remEl.className = `text-2xl font-bold ${rem >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
       document.getElementById('calPctBadge').textContent = `${pct}% of goal`;
 
-      const circ = 314.16;
-      const ring = document.getElementById('calRing');
+      const circ = 314.16, ring = document.getElementById('calRing');
       ring.style.strokeDashoffset = circ - Math.min(pct, 100) / 100 * circ;
       ring.setAttribute('stroke', rem >= 0 ? '#10b981' : '#e11d48');
 
-      document.getElementById('proConsumed').textContent = Math.round(totals.pro);
-      document.getElementById('proGoalLabel').textContent = g.protein_g;
+      document.getElementById('proConsumed').textContent = Math.round(totals.pro); document.getElementById('proGoalLabel').textContent = g.protein_g;
       document.getElementById('proBar').style.width = `${Math.min(100, (totals.pro / (g.protein_g || 1)) * 100)}%`;
-
-      document.getElementById('carbConsumed').textContent = Math.round(totals.carb);
-      document.getElementById('carbGoalLabel').textContent = g.carbs_g;
+      document.getElementById('carbConsumed').textContent = Math.round(totals.carb); document.getElementById('carbGoalLabel').textContent = g.carbs_g;
       document.getElementById('carbBar').style.width = `${Math.min(100, (totals.carb / (g.carbs_g || 1)) * 100)}%`;
-
-      document.getElementById('fatConsumed').textContent = Math.round(totals.fat);
-      document.getElementById('fatGoalLabel').textContent = g.fat_g;
+      document.getElementById('fatConsumed').textContent = Math.round(totals.fat); document.getElementById('fatGoalLabel').textContent = g.fat_g;
       document.getElementById('fatBar').style.width = `${Math.min(100, (totals.fat / (g.fat_g || 1)) * 100)}%`;
-
       document.getElementById('fiberConsumed').textContent = Math.round(totals.fiber * 10) / 10;
       document.getElementById('mealCountBadge').textContent = `${dayLogs.length} ${dayLogs.length === 1 ? 'entry' : 'entries'}`;
 
       const container = document.getElementById('mealsContainer');
-      if (!dayLogs.length) {
-        container.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">No meals logged for this date yet. Snap a photo or add one manually.</div>`;
-        return;
-      }
-
+      if (!dayLogs.length) { container.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">No meals logged for this date yet.</div>`; return; }
       const order = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
       container.innerHTML = order.map(type => {
-        const items = dayLogs.filter(m => m.meal_type === type);
+        const items = dayLogs.filter(x => x.meal_type === type);
         if (!items.length) return '';
-        const groupCal = Math.round(items.reduce((s, m) => s + (m.calories * (m.serving_multiplier || 1)), 0));
-        return `
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wide px-1">
-              <span>${type}</span><span>${groupCal} kcal</span>
-            </div>
-            <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
-              ${items.map(m => {
-                const s = m.serving_multiplier || 1;
-                return `
-                  <div class="p-3.5 bg-white hover:bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                      <div class="font-semibold text-sm text-slate-900">${escapeHtml(m.food_name)} ${s !== 1 ? `<span class="ml-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">${s}x</span>` : ''}</div>
-                      <div class="text-xs text-slate-500 mt-0.5">P: ${Math.round(m.protein_g * s)}g &middot; C: ${Math.round(m.carbs_g * s)}g &middot; F: ${Math.round(m.fat_g * s)}g &middot; Fiber: ${Math.round(m.fiber_g * s * 10) / 10}g</div>
-                    </div>
-                    <div class="flex items-center gap-3">
-                      <span class="text-sm font-bold text-slate-900">${Math.round(m.calories * s)} kcal</span>
-                      <button type="button" onclick="editMeal('${m.id}')" class="text-xs font-medium text-slate-500 hover:text-emerald-600">Edit</button>
-                      <button type="button" onclick="deleteMeal('${m.id}')" class="text-xs font-medium text-slate-400 hover:text-rose-600">Delete</button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
+        const groupCal = Math.round(items.reduce((s, x) => s + (x.calories * (x.serving_multiplier || 1)), 0));
+        return `<div class="space-y-2"><div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wide px-1"><span>${type}</span><span>${groupCal} kcal</span></div><div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">${items.map(item => {
+          const s = item.serving_multiplier || 1;
+          return `<div class="p-3.5 bg-white hover:bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><div class="font-semibold text-sm text-slate-900">${escapeHtml(item.food_name)} ${s !== 1 ? `<span class="ml-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">${s}x</span>` : ''}</div><div class="text-xs text-slate-500 mt-0.5">P: ${Math.round(item.protein_g * s)}g &middot; C: ${Math.round(item.carbs_g * s)}g &middot; F: ${Math.round(item.fat_g * s)}g &middot; Fiber: ${Math.round(item.fiber_g * s * 10) / 10}g</div></div><div class="flex items-center gap-3"><span class="text-sm font-bold text-slate-900">${Math.round(item.calories * s)} kcal</span><button type="button" onclick="editMeal('${item.id}')" class="text-xs font-medium text-slate-500 hover:text-emerald-600">Edit</button><button type="button" onclick="deleteMeal('${item.id}')" class="text-xs font-medium text-slate-400 hover:text-rose-600">Delete</button></div></div>`;
+        }).join('')}</div></div>`;
       }).join('');
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
-    }
+    function escapeHtml(str) { return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s])); }
 
+    // --- Settings ---
     function openSettingsModal(tab = 'goals') {
+      document.getElementById('profileHeight').value = state.goals.height_cm ?? '';
+      document.getElementById('profileWeight').value = computeMetrics().latestWeight ?? '';
+      document.getElementById('profileAge').value = state.goals.age_years ?? 26;
+      document.getElementById('profileSex').value = state.goals.sex || 'male';
+      document.getElementById('profileActivity').value = String(state.goals.activity_multiplier || 1.55);
       document.getElementById('goalCalories').value = state.goals.daily_calories;
       document.getElementById('goalProtein').value = state.goals.protein_g;
       document.getElementById('goalCarbs').value = state.goals.carbs_g;
@@ -957,13 +865,10 @@ Return ONLY valid JSON matching this exact schema (no markdown fences):
       document.getElementById('modalGeminiModel').value = getEffectiveGeminiModel();
       document.getElementById('modalSbUrl').value = state.sbUrlOverride;
       document.getElementById('modalSbKey').value = state.sbKeyOverride;
-      updateStatusPills();
-      switchSettingsTab(tab);
+      updateStatusPills(); switchSettingsTab(tab);
       document.getElementById('settingsModal').classList.remove('hidden');
     }
-
     function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
-
     function switchSettingsTab(tab) {
       ['goals', 'gemini', 'supabase', 'backup'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
       document.querySelectorAll('.settings-tab').forEach(btn => {
@@ -972,48 +877,57 @@ Return ONLY valid JSON matching this exact schema (no markdown fences):
       });
     }
 
-    function applyGoalPreset(cal, pro, carb, fat) {
+    function applyTdeeGoal(mode) {
+      const h = Number(document.getElementById('profileHeight').value);
+      const w = Number(document.getElementById('profileWeight').value);
+      const age = Number(document.getElementById('profileAge').value) || 26;
+      const sex = document.getElementById('profileSex').value;
+      const act = Number(document.getElementById('profileActivity').value) || 1.55;
+      if (!h || !w) { showToast('Enter height and weight first.', 'error'); return; }
+      const bmr = sex === 'female' ? (10 * w + 6.25 * h - 5 * age - 161) : (10 * w + 6.25 * h - 5 * age + 5);
+      const offset = mode === 'cut' ? -400 : mode === 'bulk' ? 300 : 0;
+      const cal = Math.max(1200, Math.round(bmr * act + offset));
+      const pro = Math.round(w * 2.0);
+      const fat = Math.round((cal * 0.27) / 9);
+      const carb = Math.max(50, Math.round((cal - pro * 4 - fat * 9) / 4));
       document.getElementById('goalCalories').value = cal;
       document.getElementById('goalProtein').value = pro;
-      document.getElementById('goalCarbs').value = carb;
       document.getElementById('goalFat').value = fat;
+      document.getElementById('goalCarbs').value = carb;
+      showToast(`Calculated ${mode} target: ${cal} kcal`, 'info');
     }
 
     async function saveGoalsFromModal() {
       state.goals = {
+        ...state.goals,
+        height_cm: Number(document.getElementById('profileHeight').value) || null,
+        weight_kg: Number(document.getElementById('profileWeight').value) || null,
+        age_years: Number(document.getElementById('profileAge').value) || 26,
+        sex: document.getElementById('profileSex').value,
+        activity_multiplier: Number(document.getElementById('profileActivity').value) || 1.55,
         daily_calories: Number(document.getElementById('goalCalories').value) || 2200,
         protein_g: Number(document.getElementById('goalProtein').value) || 150,
         carbs_g: Number(document.getElementById('goalCarbs').value) || 220,
         fat_g: Number(document.getElementById('goalFat').value) || 70
       };
-      persistGoals();
-      renderDashboard();
-      showToast('Daily goals saved!', 'success');
-      if (state.supabaseClient) {
-        await state.supabaseClient.from('nutrition_goals').upsert({ id: 'default', ...state.goals, updated_at: new Date().toISOString() });
-      }
+      persistGoals(); renderDashboard(); showToast('Body metrics & goals saved!', 'success');
+      if (state.supabaseClient) await state.supabaseClient.from('nutrition_goals').upsert({ id: 'default', ...state.goals, updated_at: new Date().toISOString() });
     }
 
     function exportBackup() {
-      const blob = new Blob([JSON.stringify({ version: 2, goals: state.goals, logs: state.logs, exported_at: new Date().toISOString() }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `nutrisnap-backup-${getLocalToday()}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      const blob = new Blob([JSON.stringify({ version: 3, goals: state.goals, logs: state.logs, weights: state.weights, exported_at: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `nutrisnap-backup-${getLocalToday()}.json`; a.click(); URL.revokeObjectURL(a.href);
     }
-
     function importBackup(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
+      const file = event.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
           const data = JSON.parse(e.target.result);
           if (Array.isArray(data.logs)) state.logs = data.logs;
+          if (Array.isArray(data.weights)) state.weights = data.weights;
           if (data.goals) state.goals = { ...DEFAULT_GOALS, ...data.goals };
-          persistLogs(); persistGoals(); renderDashboard();
-          showToast('Backup restored!', 'success');
+          persistLogs(); persistWeights(); persistGoals(); renderDashboard(); showToast('Backup restored!', 'success');
         } catch { showToast('Invalid JSON backup file.', 'error'); }
       };
       reader.readAsText(file);
@@ -1021,27 +935,22 @@ Return ONLY valid JSON matching this exact schema (no markdown fences):
 
     document.addEventListener('DOMContentLoaded', () => {
       loadLocalState();
+      const today = getLocalToday();
       document.getElementById('datePicker').value = state.date;
-      document.getElementById('datePicker').addEventListener('change', (e) => { state.date = e.target.value || getLocalToday(); renderDashboard(); });
+      document.getElementById('weightDateInput').value = today;
+      document.getElementById('datePicker').addEventListener('change', (e) => { state.date = e.target.value || today; renderDashboard(); });
       document.getElementById('inlineKeyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveInlineKey(); });
 
-      const dropZone = document.getElementById('dropZone');
-      const photoInput = document.getElementById('photoInput');
+      const dropZone = document.getElementById('dropZone'), photoInput = document.getElementById('photoInput');
       dropZone.addEventListener('click', () => photoInput.click());
       photoInput.addEventListener('change', (e) => { if (e.target.files?.[0]) handlePhotoFile(e.target.files[0]); });
       dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drop-active'); });
       dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-active'));
       dropZone.addEventListener('drop', (e) => { e.preventDefault(); dropZone.classList.remove('drop-active'); if (e.dataTransfer.files?.[0]) handlePhotoFile(e.dataTransfer.files[0]); });
-
       document.getElementById('settingsModal').addEventListener('click', (e) => { if (e.target.id === 'settingsModal') closeSettingsModal(); });
 
-      updateStatusPills();
-      renderDashboard();
-
-      if (getEffectiveSbUrl() && getEffectiveSbKey()) {
-        initSupabaseClient();
-        syncFromSupabase();
-      }
+      updateStatusPills(); renderDashboard();
+      if (getEffectiveSbUrl() && getEffectiveSbKey()) { initSupabaseClient(); syncFromSupabase(); }
     });
   </script>
 </body>
