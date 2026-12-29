@@ -264,7 +264,7 @@
         <div class="text-xs text-slate-400 text-center py-6">Log at least 1 weight entry to see your trend graph.</div>
       </div>
 
-      <!-- Weight History Cards -->
+      <!-- Selected Day Weight Card -->
       <div id="weightHistoryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
     </section>
 
@@ -855,8 +855,9 @@ Return ONLY valid JSON: {"food_name":"...","calories":0,"protein_g":0,"carbs_g":
       document.getElementById('statBmi').textContent = m.bmi ? m.bmi.toFixed(1) : '--';
       document.getElementById('statTdee').textContent = m.tdee ? `${m.tdee} kcal` : '--';
 
-      // Weight delta + active date label + graph + history
+      // Weight delta + active date label + graph + selected day weight card
       const sortedW = [...state.weights].sort((a, b) => b.log_date.localeCompare(a.log_date));
+      const dayWeights = sortedW.filter(w => w.log_date === state.date);
       const deltaEl = document.getElementById('weightDeltaText');
       if (sortedW.length >= 2) {
         const diff = (Number(sortedW[0].weight_kg) - Number(sortedW[1].weight_kg)).toFixed(1);
@@ -867,7 +868,7 @@ Return ONLY valid JSON: {"food_name":"...","calories":0,"protein_g":0,"carbs_g":
       renderWeightChart();
 
       const wList = document.getElementById('weightHistoryList');
-      wList.innerHTML = sortedW.length ? sortedW.slice(0, 8).map(w => `
+      wList.innerHTML = dayWeights.length ? dayWeights.map(w => `
         <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
           <div>
             <div class="text-sm font-bold text-slate-900">${w.weight_kg} kg</div>
@@ -875,7 +876,7 @@ Return ONLY valid JSON: {"food_name":"...","calories":0,"protein_g":0,"carbs_g":
           </div>
           <button type="button" onclick="deleteWeight('${w.id}')" class="text-xs text-slate-400 hover:text-rose-600">&times;</button>
         </div>
-      `).join('') : `<div class="col-span-full text-xs text-slate-400 py-2">No weekly weight entries yet.</div>`;
+      `).join('') : `<div class="col-span-full text-xs text-slate-400 py-2">No weight logged for ${state.date}.</div>`;
 
       // Meals & macros
       const dayLogs = state.logs.filter(l => l.log_date === state.date);
